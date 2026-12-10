@@ -34,17 +34,48 @@ npm run typecheck  # TypeScript check
 npm run doctor     # check Expo dependency/config health
 ```
 
-### Native builds
+### Native builds (free prototype path)
+
+The prototype costs nothing: no Apple Developer account ($99/yr), no Google Play account ($25),
+no paid cloud. Store publishing is deferred until the company pays for accounts.
 
 Mock-location and rooted/jailbroken detection need native code, which Expo Go can't load.
-Once those are added, use a development build instead of Expo Go:
+Until those are added, **Expo Go** is enough on both platforms. After that, build locally:
+
+**Android** (any OS, needs Android Studio or just a USB-connected phone with USB debugging on):
 
 ```bash
-npx eas-cli@latest build --profile development --platform android   # or ios
+cd mobile
+npx expo run:android --device        # builds and installs a debug build on the phone
 ```
 
-EAS builds in the cloud, so iPhone builds don't need a Mac. Publishing to the App Store needs an
-Apple Developer account; Google Play needs a Play Console account.
+To share with testers, build an APK and send the file; they allow "install unknown apps".
+
+**iPhone** (on the Mac with Xcode, free Apple ID):
+
+```bash
+cd mobile
+npm install
+npx expo run:ios --device            # pick the plugged-in iPhone
+```
+
+In Xcode, sign with your personal Apple ID ("Personal Team"). Limits of free signing:
+the app **expires after 7 days** (re-run the command to refresh), only on devices you plug in,
+max 3 apps per device, and **no push notifications** (push is release 2 anyway).
+The bundle ID must be globally unique; if Xcode rejects `com.ariatime.app`, change it in
+`mobile/app.json`. On the iPhone, enable Developer Mode and trust the developer profile
+(Settings → General → VPN & Device Management).
+
+EAS cloud builds (`npx eas-cli build`) have a free tier and are fine for Android, but iOS
+device builds through EAS require a paid Apple account, so use the Mac for iOS.
+
+### Free backend for the prototype
+
+- Database: PostgreSQL + PostGIS locally in Docker (`postgis/postgis` image), or a free
+  hosted tier with PostGIS (e.g. Supabase or Neon) when phones need to reach it.
+- API: run locally; phones on the same Wi-Fi reach it at `http://<laptop-ip>:<port>`.
+- Sign-in: stub/dev login for now. Microsoft Entra ID has a free tier for SSO later;
+  SMS one-time codes cost money, so they're mocked in the prototype.
 
 ### App identity
 
