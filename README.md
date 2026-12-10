@@ -13,7 +13,7 @@ The full requirements are in [`docs/`](docs/) (original `.docx` plus a plain-tex
 | `mobile/` | Employee app for Android and iPhone (Expo / React Native, TypeScript) | Scaffolded |
 | `docs/`   | Requirements specification                             |             |
 | `portal/` | HR / admin web portal (planned)                        | Not started |
-| `api/`    | API server + PostgreSQL/PostGIS (planned)              | Not started |
+| `api/`    | API server + PostgreSQL/PostGIS ([README](api/README.md)) | Check-in core built |
 
 ## Mobile app: getting started
 

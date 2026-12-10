@@ -1,0 +1,14 @@
+# Local PostgreSQL + PostGIS for development. Free; same engine as Supabase.
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: aria
+      POSTGRES_PASSWORD: aria
+      POSTGRES_DB: aria_time
+    ports:
+      - "5433:5432"
+    volumes:
+      - aria_pg:/var/lib/postgresql/data
+volumes:
+  aria_pg:
