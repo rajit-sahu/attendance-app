@@ -1,0 +1,429 @@
+
+Aria Time: Requirements Specification
+Dec 8, 2026   
+Purpose and scope
+Aria Time is a mobile attendance app for about 1,000 employees at about 30 locations in several countries, with new locations added regularly. Staff check in and out on their own phones, and a check-in counts only when the phone is inside the geofence of an assigned office, factory or site. Employees approved for remote work are exempt from the geofence. HR gets reports by employee, location, site and department for any date range.
+Aria Time is an interim system. It is needed as soon as possible and runs until attendance moves into Adrenalin HCM, planned for June 2027, so its data must export cleanly for loading into Adrenalin.
+In scope
+Employee mobile app (Android and iPhone): check-in, check-out, own history
+HR and admin web portal: locations and geofences, employees, exemptions, corrections, reports
+Geofence validation and anti-spoofing checks
+Reports and Excel/CSV exports, including a file formatted for Adrenalin import
+Sign-in with the company's Microsoft (Active Directory) accounts
+Out of scope for version 1
+Shift rostering, overtime and payroll calculation
+Leave management (stays in the current process until Adrenalin)
+Biometric devices and shared kiosks: every employee, factory staff included, has their own smartphone
+Continuous live location tracking during the working day: location is captured only at the moment of check-in and check-out
+User roles and permissions
+There are four roles. A person can hold more than one, and manager and location-admin access is limited to the employees or locations they're responsible for.
+Capability
+Employee
+Line manager
+Location admin
+HR admin
+Check in and out on mobile
+Yes
+Yes
+Yes
+Yes
+View own attendance history
+Yes
+Yes
+Yes
+Yes
+View team attendance and reports
+No
+Own team
+Own locations
+All
+Create and edit locations and geofences
+No
+No
+Own locations
+All
+Assign employees to locations
+No
+No
+Own locations
+All
+Grant or remove geofence exemption
+No
+Request only
+No
+Yes
+Correct a missed or wrong punch
+No
+Request only
+Own locations
+Yes, with reason
+Manage users, roles and settings
+No
+No
+No
+Yes
+View audit log
+No
+No
+No
+Yes
+Roles are given in the portal by an HR admin. At least two HR admins must exist at all times so the system is never locked out.
+Locations and geofences
+HR can add any number of locations, each with its own geofence. Locations sit in a two-level hierarchy: a location (for example "Head Office" or "Factory 1") can contain several sites (for example "Main gate", "Plant B", "Warehouse yard"). Reports can then be run at either level.
+Location record
+Field
+Notes
+Name and code
+Code is unique, e.g. HO-RUH
+Type
+Office, factory, warehouse, project site, other
+Country, city, address
+For display and reporting
+Time zone
+All times are stored in UTC and shown in the location's local time
+Parent location
+Blank for a top-level location; set for a site
+Geofence shape
+Circle (centre point plus radius) or polygon (drawn on a map)
+Radius
+30 to 3,000 m for circles; suggested 100 to 200 m for offices, 300 to 500 m for factories
+Off-site check-out rule
+Block, or allow and flag for HR
+Allowed Wi-Fi networks (optional)
+Extra check: check-in accepted only on listed office Wi-Fi
+Status
+Active or inactive; inactive locations keep their history
+
+Requirements
+Add, edit and deactivate locations from the web portal. Deleting is not allowed once a location has attendance records.
+Set the geofence on a map: drop a pin and drag a radius, or draw a polygon. Coordinates can also be typed or pasted from Google Maps.
+Show every geofence on one map so overlaps and gaps are easy to spot.
+Bulk-upload locations from Excel.
+Every change to a geofence is logged with who changed it, when, and the old and new values. Past attendance is always judged against the geofence that was in force at the time.
+Employees, location assignment and geofence exemption
+Every employee has one of three attendance modes, set by HR. The mode decides whether the geofence applies.
+Mode
+Geofence
+Typical use
+On-site
+Must be inside the geofence of an assigned location
+Office and factory staff
+Multi-site
+Must be inside the geofence of any one of several assigned locations
+Supervisors, engineers, staff who move between sites
+Exempt (remote)
+No geofence check, and no location captured
+Approved remote workers, field sales, staff travelling on business
+
+Employee record
+Employee ID (the same ID used in Adrenalin), name, work email, mobile number
+Department, designation, line manager, legal entity, country
+Primary location, plus any additional allowed locations
+Attendance mode and, if exempt, the exemption details below
+Status: active, on leave, or exited (exited staff cannot sign in; history is kept)
+Geofence exemption rules
+Only an HR admin can grant an exemption. A line manager can request one from the portal; HR approves or rejects it.
+Each exemption records a reason (remote work, business travel, field role, medical, other), a start date and an optional end date. Temporary exemptions end automatically on their end date.
+Exemptions can be granted to one employee or in bulk by Excel upload.
+Exempt check-ins never read or store the phone's location. Only the employee, the server time, the device and the "Exempt" label are recorded.
+Every report shows exempt check-ins with an "Exempt" label so they are never mistaken for on-site attendance.
+A list of all current exemptions, with expiry dates, is available to HR at any time.
+Getting employees in
+First load by Excel upload of employee ID, name, email, department, manager and location.
+After that, changes are made in the portal or by repeat upload. A sync from Active Directory or Adrenalin can come in phase 2.
+Check-in and check-out on the mobile app
+One large button does both: it reads Check in when the employee is out and Check out when they are in. Every press is checked against the rules below, on the phone for a quick answer and again on the server, which has the final say.
+
+Check-in decision flow · 4 checks
+Exempt employees skip every location check, and no location is read from their phone.
+Validation rules, in order
+Signed in and active. The employee's account is active and the phone is their registered device. For exempt employees, steps 2 to 4 are skipped and no location is read.
+No fake location. The app refuses if the phone reports a mock-location or fake-GPS app, developer location override, or a rooted or jailbroken device.
+GPS accuracy. The reading must be accurate to ±50 m or better (HR can change this per location). Otherwise the app asks the employee to move near a door or window and retry.
+Geofence. For on-site and multi-site employees, the server checks the coordinates against the geofences of their assigned locations.
+Time sanity. The server's clock is used, never the phone's, so changing the phone's time has no effect.
+Sequence. No second check-in without a check-out in between. A second press within 2 minutes is ignored as a double tap.
+What the employee sees
+Success: "Checked in at Factory 1, 07:02", with the location name and time.
+Refusal: the reason in plain words, e.g. "You are 1.4 km from Head Office. Check-in only works within 150 m."
+A home screen with today's status, hours so far, and the last 30 days of punches.
+What is stored for every attempt, including refused ones
+Employee ID, action (in or out), server time, device time, latitude, longitude, GPS accuracy, matched location and site, distance from the geofence, result (accepted or refused), refusal reason, device ID, app version, and Wi-Fi network name if that check is on. For exempt employees the location fields are left blank.
+Edge cases
+No internet: the punch is saved on the phone with its GPS reading and sent when the connection returns. It is marked "offline" and still validated by the server. Punches held longer than 24 hours are flagged for HR review.
+Missed check-out: if no check-out arrives within 16 hours (configurable), the record is flagged "Missed check-out". The employee or manager raises a correction request; HR approves it.
+Night shifts: a shift that crosses midnight belongs to the day it started.
+Off-site check-out: blocked or flagged, depending on the location's rule.
+Lost or new phone: HR resets the registered device from the portal.
+Location permission off: the app explains how to turn it on and does not allow a check-in until it is on (exempt staff do not need location turned on).
+Reports
+Every report runs for any date range and can be filtered by employee, department, location, site, country, legal entity, line manager and attendance mode. Each opens on screen and downloads to Excel (.xlsx) and CSV. A user sees only the employees and locations their role allows.
+
+Report
+One row per
+Key columns
+Daily attendance register
+Employee per day
+Date, first check-in, last check-out, hours worked, location, status (present, absent, missed check-out, exempt)
+Employee attendance summary
+Employee for the range
+Days present, days absent, total hours, average hours a day, late arrivals, missed check-outs, off-site punches
+Employee punch detail
+Each check-in or check-out
+Time, location, site, distance from geofence, GPS accuracy, online or offline, result
+Location-wise summary
+Location per day
+Headcount checked in, expected headcount, attendance %, total hours
+Site-wise summary
+Site per day
+Same as location-wise, one level down
+Department-wise summary
+Department per day
+Headcount present, attendance %, total hours
+Who is in now
+Employee currently checked in
+Location, check-in time, hours so far
+Absentees
+Employee per day
+Employees assigned to a location with no check-in that day
+Missed check-outs
+Open record
+Employee, location, check-in time, hours open
+Refused attempts
+Each refused punch
+Employee, time, reason, distance from nearest allowed geofence
+Geofence exemptions
+Exemption
+Employee, reason, start, end, approved by
+Corrections and audit
+Each change
+Who changed what, old and new values, reason, approver
+Rules for the numbers
+Hours worked = last check-out minus first check-in for the day, unless HR switches to the sum of all in-out pairs.
+"Late" uses a start time set per location (for example 08:00), with a grace period (for example 10 minutes).
+Weekends and public holidays are set per country so absentee reports don't count them.
+Dashboard
+The portal's home page shows today's figures for the user's scope: checked in, not yet in, missed check-outs, refused attempts, and attendance % by location, with a trend for the last 30 days.
+Scheduled reports
+HR can schedule any report to be emailed daily, weekly or monthly to a list of recipients, for example the daily register to each location head at 10:00.
+HR and admin web portal
+The portal is a browser app for HR, location admins and managers. It works on desktop and tablet.
+Screens
+Dashboard: today's figures (see Reports).
+Locations: list, map of all geofences, add and edit, bulk upload.
+Employees: list with search and filters, profile, attendance mode, assigned locations, device reset, bulk upload.
+Exemptions: current and expired exemptions, pending requests to approve or reject.
+Attendance: day view by location with each employee's punches, plus each punch's map position against the geofence.
+Corrections: pending requests, approve or reject with a comment.
+Reports: all reports, saved filters, scheduled emails.
+Settings: GPS accuracy limit, missed check-out hours, working days and holidays by country, late grace period, roles and users.
+Audit log: every change made in the portal.
+Corrections
+An employee or manager requests a correction (for example a missed check-out at 17:30) with a reason.
+HR or the location admin approves or rejects it. The original punch is never overwritten; the correction is stored alongside it and marked "Corrected" in reports.
+HR can also add a manual punch directly, with a mandatory reason. Manual punches are labelled in every report.
+Notifications
+To employees, by push notification: a reminder if they haven't checked out by the end of their shift, and the outcome of their correction requests.
+To managers and HR, by email: pending correction and exemption requests, and a daily summary if they choose.
+
+Security, privacy and performance
+Area
+Requirement
+Scale
+1,000 employees and about 30 locations across several countries and time zones at launch, with new locations added regularly. Designed for 3,000 employees and 100 locations. Peak load is shift start, when up to 500 check-ins can arrive within 10 minutes
+Speed
+A check-in is confirmed within 3 seconds on a normal 4G connection. Reports for 1,000 employees over 31 days open within 10 seconds
+Availability
+99.5% monthly. Offline punches cover short outages
+Sign-in
+Microsoft single sign-on with company accounts (Entra ID / Active Directory). Staff without a company email sign in with employee ID plus a one-time code by SMS
+Device binding
+One registered phone per employee; HR resets it when a phone changes
+Anti-spoofing
+Mock-location and rooted/jailbroken detection on the phone; server-side geofence check; server time only; optional office Wi-Fi check
+Data in transit and at rest
+HTTPS (TLS 1.2+) everywhere; database and backups encrypted
+Access control
+Role-based, scoped to the user's team or locations; every portal action logged
+Data location
+Locations span several countries with different privacy and data-residency laws. The hosting region and any per-country rules are confirmed with IT and Legal; the design meets the strictest law that applies
+Privacy
+Location is captured only at the moment of a punch, never tracked during the day, and never for exempt employees. Employees see a clear notice in the app on first use and must accept it
+Retention
+Attendance data kept for the Adrenalin migration plus the period Legal requires; then deleted or archived
+Backups
+Daily, kept for 30 days; restore tested before go-live
+Accessibility
+Large buttons, readable text, works in English and Arabic (right-to-left) if required
+Integrations
+Integration
+Release
+What it does
+Microsoft Entra ID / Active Directory
+1
+Single sign-on for employees and portal users; disabled AD accounts cannot sign in
+Excel upload
+1
+Bulk load of employees, locations, assignments and exemptions, with a downloadable template and a clear error report for rejected rows
+Adrenalin export
+2
+A file in the exact column layout Adrenalin's attendance import expects, for any date range. Layout to be confirmed with the Adrenalin team
+Email (SMTP or Microsoft 365)
+1
+Scheduled reports and approval notifications
+Push notifications (Firebase / Apple)
+2
+Check-out reminders and correction outcomes
+REST API
+Only if kept beyond June
+Read access to punches and daily summaries, secured by API key, so Adrenalin or other systems can pull data directly
+Employee sync from Adrenalin or AD
+Only if kept beyond June
+New joiners, leavers and transfers flow in automatically instead of by upload
+When attendance moves into Adrenalin, a final full export of all history is produced and checked against Adrenalin's totals before Aria Time is switched off.
+Data model
+A starting point for the developer; names and types can change in design.
+Table
+Main fields
+locations
+id, code, name, type, parent_location_id, country, city, address, timezone, fence_type (circle/polygon), centre_lat, centre_lng, radius_m, polygon (GeoJSON), max_gps_accuracy_m, offsite_checkout_rule, wifi_ssids, shift_start_time, grace_minutes, is_active, created_at, updated_at
+location_history
+id, location_id, changed_by, changed_at, old_values, new_values
+employees
+id, employee_code, name, email, mobile, department, designation, manager_id, legal_entity, country, primary_location_id, attendance_mode (onsite/multisite/exempt), status, registered_device_id, created_at, updated_at
+employee_locations
+employee_id, location_id (the extra allowed locations)
+exemptions
+id, employee_id, reason, start_date, end_date, requested_by, approved_by, status, created_at
+punches
+id, employee_id, action (in/out), server_time_utc, device_time, lat, lng, gps_accuracy_m, matched_location_id, matched_site_id, distance_m, result (accepted/refused), refusal_reason, is_exempt, is_offline, is_manual, device_id, app_version, wifi_ssid
+attendance_days
+employee_id, work_date, first_in, last_out, hours_worked, location_id, status, flags (late, missed_checkout, offsite, corrected)
+corrections
+id, employee_id, work_date, type, requested_time, reason, requested_by, approved_by, status, created_at
+holidays
+country, date, name
+users_roles
+user_id, role, scope_type (team/locations/all), scope_ids
+audit_log
+id, user_id, action, entity, entity_id, old_values, new_values, at
+attendance_days is rebuilt from punches and corrections, so reports never depend on editing raw punches. Punches are never updated or deleted.
+API outline
+All endpoints use HTTPS and a signed token from sign-in. The mobile app uses only the first group.
+Method and path
+Used by
+Purpose
+POST /auth/login
+App, portal
+Microsoft SSO or employee ID plus one-time code
+POST /devices/register
+App
+Bind the phone to the employee
+GET /me
+App
+Profile, attendance mode, allowed locations and their geofences
+POST /punches
+App
+Submit a check-in or check-out; returns accepted or refused with reason
+POST /punches/batch
+App
+Upload punches saved while offline
+GET /me/attendance?from=&amp;to=
+App
+Own history
+POST /corrections
+App, portal
+Request a correction
+GET, POST, PUT /locations
+Portal
+Manage locations and geofences
+GET, POST, PUT /employees
+Portal
+Manage employees, modes and assignments
+POST /employees/{id}/device-reset
+Portal
+Release a registered phone
+GET, POST, PUT /exemptions
+Portal
+Request, approve, end exemptions
+PUT /corrections/{id}
+Portal
+Approve or reject
+GET /reports/{name}?from=&amp;to=&amp;filters
+Portal
+Run a report; format=xlsx or csv to download
+POST /imports/{type}
+Portal
+Excel upload of employees, locations, assignments, exemptions
+GET /exports/adrenalin?from=&amp;to=
+Portal, API
+Adrenalin import file
+The geofence check is done in POST /punches on the server: point-in-circle by haversine distance, or point-in-polygon, against every location the employee is allowed to use. The response tells the app which location matched, or how far the employee is from the nearest one.
+Suggested architecture and technology
+
+Aria Time architecture · 6 parts
+The phone only collects the GPS reading; the API server decides whether the punch is accepted, so a modified app cannot bypass the geofence.
+Part
+Suggested option
+Why
+Mobile app
+Flutter or React Native, published as a native app on Google Play and the App Store (or company app distribution)
+One codebase for both platforms; native access is needed for reliable fake-GPS and rooted-device detection, which a web page cannot do
+HR portal
+React or Angular web app
+Runs in any browser
+API server
+.NET, Node.js or Java, the developer's choice
+Standard, well supported
+Database
+PostgreSQL with the PostGIS extension
+Built-in point-in-circle and point-in-polygon geofence checks
+Hosting
+Microsoft Azure, if that is the company's cloud
+Fits Microsoft sign-in and existing IT controls
+Sign-in
+Microsoft Entra ID (single sign-on)
+Staff use their existing work accounts
+Notifications
+Firebase Cloud Messaging and Apple Push; Microsoft 365 or SMTP for email
+Standard and low cost
+The developer may propose other options if they meet the requirements in this document.
+Delivery plan and acceptance
+Aria Time is needed as soon as possible and will be used until Adrenalin goes live in June 2027. Release 1 is therefore cut to what is needed to start capturing attendance; everything else follows shortly after.
+Release 1: go-live as soon as possible
+Mobile app (Android and iPhone), geofenced and exempt check-in and check-out, offline punches, anti-spoofing, Microsoft sign-in, HR portal for locations, employees and exemptions, Excel uploads, and the core reports with Excel/CSV export: daily register, employee summary, punch detail, location-wise, site-wise and who is in now.
+Release 2: shortly after go-live
+Corrections and missed check-out workflow, the remaining reports, dashboard, scheduled emails, push reminders, and the Adrenalin export file.
+Only if Aria Time is kept beyond June 2027
+REST API, automatic employee sync from Adrenalin or AD, optional selfie at check-in, office Wi-Fi check, Arabic language. These are not worth building for a few months of use.
+Rollout
+Pilot at one office and one factory with about 50 employees for two weeks.
+Fix issues, tune geofence radii and the GPS accuracy limit with real readings.
+Roll out location by location to all 1,000 employees.
+Run in parallel with the current attendance process for one payroll cycle, then switch.
+Acceptance tests for release 1 and 2
+☐ An on-site employee inside the geofence checks in successfully in under 3 seconds
+☐ The same employee 50 m outside the geofence is refused with the distance shown
+☐ A multi-site employee can check in at each assigned location, and is refused at a location not assigned to them
+☐ An exempt employee checks in from home with location turned off; no location is stored and the punch is labelled "Exempt" in reports
+☐ An expired temporary exemption stops working the day after its end date
+☐ A phone with a fake-GPS app running is refused
+☐ Changing the phone's clock does not change the recorded time
+☐ A punch made offline is uploaded and validated when the connection returns
+☐ A missed check-out is flagged after 16 hours and can be corrected through the approval flow
+☐ Every report runs for a 31-day range across 1,000 employees in under 10 seconds and exports to Excel
+☐ The Adrenalin export file is accepted by Adrenalin's import without errors
+☐ A manager sees only their team; a location admin sees only their locations
+☐ 500 check-ins submitted within 10 minutes are all processed with no errors
+Open questions for HR to confirm
+The assumptions above stand until these are answered.
+Fence shape: do any factories or large sites need a polygon fence rather than a circle?
+Sign-in: do all employees, factory staff included, have a Microsoft work account, or do some need employee ID plus a one-time SMS code?
+Hours rule: first-in to last-out, or the sum of all in-out pairs (for staff who leave site mid-day)?
+Shifts: fixed start times per location, or several shifts per location? Any night shifts?
+Selfie: is a photo at check-in wanted, to stop one person checking in for another?
+Languages: English only, or other languages too?
+Hosting: company Azure, another cloud, or on-premises? Any data-residency rule for particular countries?
+Adrenalin import format: the exact column layout for attendance import, from the Adrenalin implementation team.
+Go-live date: the developer's earliest realistic date for release 1, and for release 2.
+Retention: how long attendance data must be kept after Adrenalin takes over.
