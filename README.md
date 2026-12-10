@@ -69,13 +69,25 @@ The bundle ID must be globally unique; if Xcode rejects `com.ariatime.app`, chan
 EAS cloud builds (`npx eas-cli build`) have a free tier and are fine for Android, but iOS
 device builds through EAS require a paid Apple account, so use the Mac for iOS.
 
-### Free backend for the prototype
+## Free prototype stack (everything $0)
 
-- Database: PostgreSQL + PostGIS locally in Docker (`postgis/postgis` image), or a free
-  hosted tier with PostGIS (e.g. Supabase or Neon) when phones need to reach it.
-- API: run locally; phones on the same Wi-Fi reach it at `http://<laptop-ip>:<port>`.
-- Sign-in: stub/dev login for now. Microsoft Entra ID has a free tier for SSO later;
-  SMS one-time codes cost money, so they're mocked in the prototype.
+The whole prototype — apps, server, database, portal, email — runs on free tiers.
+No credit card should be needed; anything that would cost money is stubbed.
+Free-tier limits change, so check each provider's current terms when signing up.
+
+| Part | Free choice | Notes / limits |
+|------|-------------|----------------|
+| Database | **Supabase** free project (PostgreSQL + PostGIS) | Small storage cap; project pauses after about a week with no activity (one click to resume). Locally: Docker `postgis/postgis`. |
+| API server | **Node.js + TypeScript on Render** free web service | Sleeps after ~15 min idle, so the first request takes ~30–60 s (fine for a prototype, not for the 3 s target). Locally: `npm run dev`. |
+| HR portal | **React, hosted on Vercel / Netlify / Cloudflare Pages** free tier | Static site calling the API. |
+| Sign-in | Dev login (employee ID + fixed test code) | Microsoft Entra SSO later, using the company's tenant. SMS codes cost money, so they're faked. |
+| Email | Log to console; optionally a free email-API tier (e.g. Resend) | Scheduled reports and approvals are release 2 anyway. |
+| Push | Skipped | Release 2; also impossible with free iOS signing. |
+| Builds | Local: Xcode on the Mac (iPhone), Android Studio / `expo run:android` (APK) | No Apple ($99/yr) or Google Play ($25) accounts. |
+| Code / CI | GitHub (this repo), GitHub Actions free minutes | |
+
+Moving to the company's Azure later is a config change (database URL, API host), not a rewrite,
+as long as the API stays plain Node + Postgres and doesn't lean on Supabase-only features.
 
 ### App identity
 
