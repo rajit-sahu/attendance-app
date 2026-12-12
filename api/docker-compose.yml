@@ -1,7 +1,7 @@
-# Local PostgreSQL + PostGIS for development. Free; same engine as Supabase.
+# Local PostgreSQL for development (the full stack is in ../docker-compose.yml).
 services:
   db:
-    image: postgis/postgis:17-3.5
+    image: postgres:17-alpine
     environment:
       POSTGRES_USER: aria
       POSTGRES_PASSWORD: aria

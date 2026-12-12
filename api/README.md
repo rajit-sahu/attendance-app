@@ -1,47 +1,49 @@
-# Aria Time API
+# Aria Time server (API + HR website host)
 
-Node.js + TypeScript (Fastify) server with PostgreSQL/PostGIS. It has the final say on every
-check-in: the phone only sends its GPS reading.
+Node.js + TypeScript (Fastify) with PostgreSQL 13+. It has the final say on every check-in:
+the phone only sends its GPS reading. In production it also serves the built HR website at `/portal/`.
+The full HTTP contract is in [`../docs/api.md`](../docs/api.md); hosting is in
+[`../docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md).
 
-## Run locally (free)
+## Run locally
 
 ```bash
 npm install
 cp .env.example .env      # Windows PowerShell: copy .env.example .env
-npm run db:up             # PostgreSQL + PostGIS in Docker, on port 5433
-npm run db:migrate        # create tables
-npm run db:seed           # sample locations + employees E001-E005
-npm run dev               # http://localhost:3000, auto-restarts on change
+npm run db:up             # PostgreSQL in Docker on port 5433 (or point DATABASE_URL at any PostgreSQL)
+npm run db:seed           # optional demo data: two Riyadh locations, employees E001-E005, PIN 1234
+npm run dev               # http://localhost:3000, restarts on change
 ```
 
-Sign in with any sample employee ID and the code in `DEV_LOGIN_CODE` (default `000000`).
-Sample employees: E001 on-site, E002 multi-site, E003 exempt, E004 exited, E005 no phone yet.
-Seeded locations are in Riyadh. Edit `src/db/seed.ts` (or the `locations` table) to put a
-fence where you can stand, to test for real.
+On start the server applies database migrations and, if there is no HR admin yet, creates one
+from `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 
 ## Tests
 
 ```bash
-npm test          # unit + API tests; DB tests run too when DATABASE_URL is set
+npm test          # all tests; uses PGlite (real PostgreSQL in WebAssembly), no Docker needed
 npm run typecheck
+npm run build     # compiles to dist/ (and copies the SQL migrations)
 ```
-
-## Endpoints so far
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/health` | Liveness check |
-| POST | `/auth/login` | `{ employeeCode, code }` → `{ token }` (prototype sign-in) |
-| POST | `/devices/register` | Bind this phone; 409 if another phone is bound |
-| GET | `/me` | Profile, attendance mode, allowed geofences, checked-in status |
-| POST | `/punches` | Check in/out; returns accepted / refused (with reason) / ignored (double tap) |
-
-Send the token as `Authorization: Bearer <token>`.
 
 ## Code map
 
-- `src/geofence.ts`: haversine distance, circle and polygon checks
-- `src/punchRules.ts`: the validation rules from the spec, in order (pure function)
-- `src/punchService.ts`: loads data, applies rules, stores every attempt
-- `src/app.ts`: HTTP routes; `src/server.ts`: entry point
-- `src/db/`: PostgreSQL store, migrations, seed data
+| Path | What |
+|---|---|
+| `src/geofence.ts` | Haversine distance, circle and polygon (incl. concave) checks |
+| `src/punchRules.ts` | The spec's validation rules, in order, as one pure function |
+| `src/punchService.ts` | Loads the employee, applies the rules, stores every attempt (online or offline) |
+| `src/app.ts` | Mobile app routes, website hosting |
+| `src/admin/routes.ts` | HR website routes (locations, employees, exemptions, users, audit) |
+| `src/admin/reports.ts` | Punch detail, daily register, who is in now, dashboard |
+| `src/db/` | Database access, migrations (`migrations/*.sql`), demo seed |
+| `src/server.ts` | Entry point: migrate, ensure first admin, listen |
+
+## Rules worth knowing
+
+- Times are stored in UTC and shown in each employee's time zone.
+- Punches are never updated or deleted (database rules enforce this).
+- A check-out belongs to the day of its check-in (night shifts).
+- An open check-in older than 16 hours is a missed check-out.
+- Offline punches are recorded at the time they were made and flagged for review if more than 24 hours old.
+- Employee tokens and admin tokens are separate; neither works on the other's routes.

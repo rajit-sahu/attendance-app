@@ -1,8 +1,6 @@
 -- Core tables for release 1 (see docs/requirements.txt, "Data model").
 -- All timestamps are UTC (timestamptz); shown in the location's time zone.
-
-CREATE EXTENSION IF NOT EXISTS postgis;
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+-- Plain PostgreSQL 13+ (gen_random_uuid is built in); no extensions needed.
 
 CREATE TABLE locations (
   id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),

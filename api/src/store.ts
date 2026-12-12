@@ -1,5 +1,4 @@
-// Storage interface. PgStore (src/db/pgStore.ts) is the real one;
-// MemoryStore (src/testing/memoryStore.ts) is for tests.
+// Types shared by the punch service and the database store.
 
 import type { Action, AllowedLocation, AttendanceMode, PunchContext } from './punchRules.js';
 
@@ -11,6 +10,7 @@ export type Employee = {
   attendanceMode: AttendanceMode;
   registeredDeviceId: string | null;
   timezone: string;
+  loginPinHash: string | null;
   exemptions: PunchContext['employee']['exemptions'];
   /** Primary location plus any extra allowed locations, active ones only. */
   allowedLocations: AllowedLocation[];
@@ -31,6 +31,7 @@ export type PunchRecord = {
   isExempt: boolean;
   isOffline: boolean;
   isOffsite: boolean;
+  needsReview: boolean;
   deviceId: string | null;
   appVersion: string | null;
 };
@@ -45,9 +46,8 @@ export interface EmployeeTx {
 
 export interface Store {
   findEmployeeByCode(code: string): Promise<Employee | null>;
+  lastAcceptedPunch(employeeId: string): Promise<LastAccepted>;
   /** Run fn with the employee row locked, so two punches from one person can't interleave. */
   withEmployeeLock<T>(employeeId: string, fn: (tx: EmployeeTx) => Promise<T>): Promise<T>;
-  lastAcceptedPunch(employeeId: string): Promise<LastAccepted>;
   setRegisteredDevice(employeeId: string, deviceId: string | null): Promise<void>;
-  listPunches(employeeId: string, from: Date, to: Date): Promise<PunchRecord[]>;
 }
