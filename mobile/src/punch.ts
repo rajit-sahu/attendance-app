@@ -88,6 +88,31 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+/**
+ * Android: when Wi-Fi/network location ("Google Location Accuracy") is off, expo-location first
+ * offers Google's prompt to turn it on, which helps indoors. If the employee taps "No thanks" it
+ * rejects with this code without trying GPS, so we read GPS alone instead and stop offering the
+ * prompt until the app is next opened.
+ */
+const ACCURACY_PROMPT_DECLINED = 'ERR_LOCATION_SETTINGS_UNSATISFIED';
+let accuracyPromptDeclined = false;
+
+async function getPosition(): Promise<Location.LocationObject> {
+  const read = (mayShowUserSettingsDialog: boolean) =>
+    withTimeout(
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest, mayShowUserSettingsDialog }),
+      LOCATION_TIMEOUT_MS,
+    );
+  if (accuracyPromptDeclined) return read(false);
+  try {
+    return await read(true);
+  } catch (error) {
+    if ((error as { code?: unknown } | null)?.code !== ACCURACY_PROMPT_DECLINED) throw error;
+    accuracyPromptDeclined = true;
+    return read(false);
+  }
+}
+
 /** One high-accuracy fix, read now. Never starts any background or continuous tracking. */
 async function readLocationOnce(): Promise<{ ok: true; fields: LocationFields } | { ok: false; problem: LocationProblem }> {
   const permissionProblem = await ensurePermission();
@@ -98,10 +123,7 @@ async function readLocationOnce(): Promise<{ ok: true; fields: LocationFields } 
 
   let position: Location.LocationObject;
   try {
-    position = await withTimeout(
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest }),
-      LOCATION_TIMEOUT_MS,
-    );
+    position = await getPosition();
   } catch {
     return { ok: false, problem: { kind: 'no_fix', message: NO_FIX_HELP, canOpenSettings: false } };
   }
