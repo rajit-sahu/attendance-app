@@ -6,10 +6,14 @@ export class PgStore implements Store {
   constructor(readonly db: Db) {}
 
   async findEmployeeByCode(code: string): Promise<Employee | null> {
+    // Employee IDs are matched in any capitals: people type "e1001" (desktop browsers ignore the
+    // app's capitals setting). If two IDs ever differ only in capitals, the exact match wins.
     const { rows } = await this.db.query(
       `SELECT id::text, employee_code, name, status, attendance_mode, registered_device_id, timezone,
               primary_location_id::text, login_pin_hash
-         FROM employees WHERE employee_code = $1`,
+         FROM employees WHERE lower(employee_code) = lower($1)
+        ORDER BY employee_code = $1 DESC
+        LIMIT 1`,
       [code],
     );
     const e = rows[0];

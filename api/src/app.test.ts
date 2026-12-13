@@ -43,6 +43,26 @@ describe('POST /auth/login', () => {
     const res = await app.inject({ method: 'POST', url: '/auth/login', payload: { employeeCode: 'E004', pin: TEST_PIN } });
     expect(res.statusCode).toBe(401);
   });
+
+  // Desktop browsers ignore the app's "type in capitals" setting, so people type "e001".
+  it('accepts the employee ID in any capitals and signs in as that employee', async () => {
+    const res = await app.inject({ method: 'POST', url: '/auth/login', payload: { employeeCode: 'e001', pin: TEST_PIN } });
+    expect(res.statusCode).toBe(200);
+    const me = await app.inject({ method: 'GET', url: '/me', headers: auth(res.json().token) });
+    expect(me.json().employeeCode).toBe('E001');
+  });
+
+  it('prefers the exact ID when two IDs differ only in capitals', async () => {
+    await db.query(
+      `INSERT INTO employees (employee_code, name, timezone, attendance_mode, status, login_pin_hash)
+       SELECT 'e001', 'Lowercase Twin', timezone, attendance_mode, status, login_pin_hash FROM employees WHERE employee_code = 'E001'`,
+    );
+    for (const code of ['e001', 'E001']) {
+      const token = (await app.inject({ method: 'POST', url: '/auth/login', payload: { employeeCode: code, pin: TEST_PIN } })).json().token;
+      const me = await app.inject({ method: 'GET', url: '/me', headers: auth(token) });
+      expect(me.json().employeeCode).toBe(code);
+    }
+  });
 });
 
 describe('auth on protected routes', () => {
