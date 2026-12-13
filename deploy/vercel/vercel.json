@@ -7,10 +7,12 @@
   },
   "redirects": [
     { "source": "/", "destination": "/portal/", "permanent": false },
-    { "source": "/portal", "destination": "/portal/", "permanent": false }
+    { "source": "/portal", "destination": "/portal/", "permanent": false },
+    { "source": "/app", "destination": "/app/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/portal/(.*)", "destination": "/portal/index.html" },
+    { "source": "/app/(.*)", "destination": "/app/index.html" },
     { "source": "/(.*)", "destination": "/api/index" }
   ]
 }

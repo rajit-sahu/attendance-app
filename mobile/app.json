@@ -35,7 +35,8 @@
       "expo-secure-store"
     ],
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single"
     },
     "experiments": {
       "typedRoutes": true

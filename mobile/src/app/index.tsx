@@ -2,7 +2,6 @@ import { Stack, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   AppState,
   Linking,
   Pressable,
@@ -18,6 +17,7 @@ import { describeError, getMe, isNetworkError, postPunch, type Me, type PunchAct
 import { Banner, type BannerKind } from '../components/Banner';
 import { Button } from '../components/Button';
 import { PunchCircle } from '../components/PunchCircle';
+import { confirmAction } from '../confirm';
 import { formatClock, formatDateTime, formatDuration, plural } from '../format';
 import { effectiveStatus, sameEmployee, type QueuedPunch } from '../offline/queueLogic';
 import { flushQueue, getPendingPunches, savePunchOffline, type FlushResult } from '../offline/queueStore';
@@ -254,10 +254,9 @@ function HomeScreen({ session, deviceId, signOut }: SignedIn) {
       pending.length > 0
         ? `${plural(pending.length, 'punch is', 'punches are')} still waiting to be sent. They stay on this phone and will be sent after you sign in again.`
         : 'You will need your employee ID and PIN to sign in again.';
-    Alert.alert('Sign out?', waiting, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out', style: 'destructive', onPress: () => void signOut() },
-    ]);
+    void confirmAction({ title: 'Sign out?', message: waiting, confirmLabel: 'Sign out' }).then((yes) => {
+      if (yes) void signOut();
+    });
   }
 
   const header = (

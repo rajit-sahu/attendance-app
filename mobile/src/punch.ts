@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 
 import type { PunchAction, PunchBody } from './api';
 import { APP_VERSION, LOCATION_TIMEOUT_MS } from './config';
+import { locationHelp, SETTINGS_LINK_AVAILABLE } from './locationHelp';
 
 export interface LocationProblem {
   kind: 'permission' | 'approximate' | 'services_off' | 'no_fix';
@@ -19,23 +20,6 @@ export type BuildPunchResult =
   | { ok: true; punch: PunchBody; capturedAt: number }
   | { ok: false; problem: LocationProblem };
 
-const WHY = 'Aria Time reads your location only at the moment you check in or out.';
-
-const PERMISSION_HELP =
-  Platform.OS === 'ios'
-    ? `Location access is off for Aria Time, so you can't check in or out yet. ${WHY}\n\nTo turn it on: open Settings › Aria Time › Location, choose "While Using the App" and turn on "Precise Location".`
-    : `Location permission is off for Aria Time, so you can't check in or out yet. ${WHY}\n\nTo turn it on: open Settings › Apps › Aria Time › Permissions › Location, choose "Allow only while using the app" and turn on "Use precise location".`;
-
-const APPROXIMATE_HELP =
-  Platform.OS === 'ios'
-    ? `Aria Time only has your approximate location, which is not accurate enough to confirm you are at work.\n\nOpen Settings › Aria Time › Location and turn on "Precise Location".`
-    : `Aria Time only has your approximate location, which is not accurate enough to confirm you are at work.\n\nOpen Settings › Apps › Aria Time › Permissions › Location and turn on "Use precise location".`;
-
-const SERVICES_OFF_HELP =
-  Platform.OS === 'ios'
-    ? 'Location Services are turned off on this phone. Turn them on in Settings › Privacy & Security › Location Services, then try again.'
-    : 'Location is turned off on this phone. Turn it on from the quick settings panel (swipe down from the top of the screen), then try again.';
-
 const NO_FIX_HELP =
   "Couldn't get a GPS reading. Move near a door or window (or step outside) and try again.";
 
@@ -47,14 +31,14 @@ async function ensurePermission(): Promise<LocationProblem | null> {
     permission = await Location.requestForegroundPermissionsAsync();
   }
   if (!permission.granted) {
-    return { kind: 'permission', message: PERMISSION_HELP, canOpenSettings: true };
+    return { kind: 'permission', message: locationHelp.permission, canOpenSettings: SETTINGS_LINK_AVAILABLE };
   }
   // Android 12+ lets the user grant only approximate location; asking again offers "precise".
   if (permission.android?.accuracy === 'coarse' && permission.canAskAgain) {
     permission = await Location.requestForegroundPermissionsAsync();
   }
   if (permission.android?.accuracy === 'coarse' || permission.ios?.accuracy === 'reduced') {
-    return { kind: 'approximate', message: APPROXIMATE_HELP, canOpenSettings: true };
+    return { kind: 'approximate', message: locationHelp.approximate, canOpenSettings: SETTINGS_LINK_AVAILABLE };
   }
   return null;
 }
@@ -69,7 +53,7 @@ async function ensureServicesOn(): Promise<LocationProblem | null> {
       // employee said no
     }
   }
-  return { kind: 'services_off', message: SERVICES_OFF_HELP, canOpenSettings: Platform.OS === 'ios' };
+  return { kind: 'services_off', message: locationHelp.servicesOff, canOpenSettings: SETTINGS_LINK_AVAILABLE && Platform.OS === 'ios' };
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {

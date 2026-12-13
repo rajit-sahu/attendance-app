@@ -1,11 +1,11 @@
-// Small persistence helpers. Secrets (token) and the device identity live in the OS keychain /
-// keystore via expo-secure-store; non-secret state lives in AsyncStorage.
+// Small persistence helpers. Secrets (token) and the device identity live in secureStore (the OS
+// keychain / keystore on a phone, browser storage in the online demo); other state in AsyncStorage.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
-import * as SecureStore from 'expo-secure-store';
 
 import type { Me } from './api';
+import { secureStore } from './secureStore';
 
 // SecureStore keys may only contain letters, digits, ".", "-" and "_".
 const TOKEN_KEY = 'aria_time.token';
@@ -18,11 +18,6 @@ const ME_CACHE_KEY = 'aria_time.me_cache';
 /** Bump when the wording of the privacy notice changes materially, so employees accept it again. */
 export const PRIVACY_NOTICE_VERSION = '1';
 
-// Not migrated to a new phone from a backup: the device identity must stay with this phone.
-const secureOptions: SecureStore.SecureStoreOptions = {
-  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
-};
-
 // --- Session ---------------------------------------------------------------
 
 export interface StoredSession {
@@ -32,21 +27,21 @@ export interface StoredSession {
 
 export async function loadSession(): Promise<StoredSession | null> {
   const [token, employeeCode] = await Promise.all([
-    SecureStore.getItemAsync(TOKEN_KEY, secureOptions),
-    SecureStore.getItemAsync(EMPLOYEE_CODE_KEY, secureOptions),
+    secureStore.getItem(TOKEN_KEY),
+    secureStore.getItem(EMPLOYEE_CODE_KEY),
   ]);
   return token && employeeCode ? { token, employeeCode } : null;
 }
 
 export async function saveSession(session: StoredSession): Promise<void> {
-  await SecureStore.setItemAsync(TOKEN_KEY, session.token, secureOptions);
-  await SecureStore.setItemAsync(EMPLOYEE_CODE_KEY, session.employeeCode, secureOptions);
+  await secureStore.setItem(TOKEN_KEY, session.token);
+  await secureStore.setItem(EMPLOYEE_CODE_KEY, session.employeeCode);
 }
 
 export async function clearSession(): Promise<void> {
   await Promise.all([
-    SecureStore.deleteItemAsync(TOKEN_KEY, secureOptions),
-    SecureStore.deleteItemAsync(EMPLOYEE_CODE_KEY, secureOptions),
+    secureStore.deleteItem(TOKEN_KEY),
+    secureStore.deleteItem(EMPLOYEE_CODE_KEY),
     AsyncStorage.removeItem(ME_CACHE_KEY),
   ]);
 }
@@ -58,10 +53,10 @@ export async function clearSession(): Promise<void> {
  * the "registered device". Reinstalling the app on Android creates a new ID (HR then resets it).
  */
 export async function getOrCreateDeviceId(): Promise<string> {
-  const existing = await SecureStore.getItemAsync(DEVICE_ID_KEY, secureOptions);
+  const existing = await secureStore.getItem(DEVICE_ID_KEY);
   if (existing) return existing;
   const created = Crypto.randomUUID();
-  await SecureStore.setItemAsync(DEVICE_ID_KEY, created, secureOptions);
+  await secureStore.setItem(DEVICE_ID_KEY, created);
   return created;
 }
 
