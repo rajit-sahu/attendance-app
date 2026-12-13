@@ -45,7 +45,7 @@ export function Button({
       ]}
     >
       {busy ? (
-        <ActivityIndicator size={size === 'large' ? 'large' : 'small'} color={primary ? '#fff' : colors.primary} />
+        <ActivityIndicator size={size === 'large' ? 'large' : 'small'} color={primary ? '#fff' : colors.text} />
       ) : (
         <Text
           style={[styles.text, size === 'large' && styles.largeText, primary ? styles.primaryText : styles.secondaryText]}
@@ -69,12 +69,12 @@ const styles = StyleSheet.create({
   secondary: {
     backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: colors.primary,
+    borderColor: colors.text,
   },
   large: { minHeight: 120, borderRadius: 20 },
   pressed: { opacity: 0.8 },
-  text: { fontSize: font.large, fontWeight: '600', textAlign: 'center' },
-  largeText: { fontSize: font.huge, fontWeight: '700' },
+  text: { fontFamily: font.family, fontSize: font.large, fontWeight: '600', textAlign: 'center' },
+  largeText: { fontFamily: font.family, fontSize: font.huge, fontWeight: '700' },
   primaryText: { color: '#fff' },
-  secondaryText: { color: colors.primary },
+  secondaryText: { color: colors.text },
 });

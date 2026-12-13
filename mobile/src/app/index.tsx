@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { describeError, getMe, isNetworkError, postPunch, type Me, type PunchAction, type PunchResult } from '../api';
 import { Banner, type BannerKind } from '../components/Banner';
 import { Button } from '../components/Button';
+import { PunchCircle } from '../components/PunchCircle';
 import { formatClock, formatDateTime, formatDuration, plural } from '../format';
 import { effectiveStatus, sameEmployee, type QueuedPunch } from '../offline/queueLogic';
 import { flushQueue, getPendingPunches, savePunchOffline, type FlushResult } from '../offline/queueStore';
@@ -332,9 +333,11 @@ function HomeScreen({ session, deviceId, signOut }: SignedIn) {
 
       <View style={styles.statusCard} accessible accessibilityLabel={statusSentence}>
         <Text style={styles.statusLabel}>Today</Text>
-        <Text style={[styles.statusText, { color: status.checkedIn ? colors.checkIn : colors.text }]}>
-          {status.checkedIn ? 'You are checked in' : 'You are checked out'}
-        </Text>
+        <View style={styles.statusRow}>
+          {/* The red dot marks "you are in", like the dot in the Aria logo. */}
+          {status.checkedIn ? <View style={styles.redDot} /> : null}
+          <Text style={styles.statusText}>{status.checkedIn ? 'You are checked in' : 'You are checked out'}</Text>
+        </View>
         {status.checkedIn && status.since !== null ? (
           <Text style={styles.statusDetail}>
             Since {formatClock(status.since)} · {formatDuration(now - status.since)} so far
@@ -353,13 +356,12 @@ function HomeScreen({ session, deviceId, signOut }: SignedIn) {
         </View>
       ) : null}
 
-      <Button
-        title={buttonLabel}
+      <PunchCircle
+        label={buttonLabel}
         onPress={onPunch}
         busy={busy}
         disabled={deviceMismatch}
         color={status.checkedIn ? colors.checkOut : colors.checkIn}
-        size="large"
         accessibilityHint={
           me.exemptToday ? undefined : 'Reads your location once to confirm you are at your workplace'
         }
@@ -394,9 +396,9 @@ const styles = StyleSheet.create({
   },
   content: { padding: space.lg, gap: space.md },
   headerButton: { paddingHorizontal: space.sm, paddingVertical: space.xs },
-  headerButtonText: { fontSize: font.body, color: colors.primary, fontWeight: '600' },
-  name: { fontSize: font.title, fontWeight: '700', color: colors.text },
-  code: { fontSize: font.body, color: colors.textMuted, marginTop: space.xs },
+  headerButtonText: { fontFamily: font.family, fontSize: font.body, color: colors.text, fontWeight: '600' },
+  name: { fontFamily: font.family, fontSize: font.title, fontWeight: '700', color: colors.text },
+  code: { fontFamily: font.family, fontSize: font.body, color: colors.textMuted, marginTop: space.xs },
   statusCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
@@ -405,9 +407,11 @@ const styles = StyleSheet.create({
     padding: space.lg,
     gap: space.xs,
   },
-  statusLabel: { fontSize: font.small, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 1 },
-  statusText: { fontSize: font.huge, fontWeight: '700' },
-  statusDetail: { fontSize: font.body, color: colors.text, lineHeight: 24 },
+  statusLabel: { fontFamily: font.family, fontSize: font.small, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 1 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  redDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: colors.ariaRed },
+  statusText: { fontFamily: font.family, fontSize: font.huge, fontWeight: '700', color: colors.text, flexShrink: 1 },
+  statusDetail: { fontFamily: font.family, fontSize: font.body, color: colors.text, lineHeight: 24 },
   pendingPill: {
     alignSelf: 'flex-start',
     backgroundColor: colors.warningBg,
@@ -417,5 +421,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
   },
-  pendingText: { fontSize: font.small, color: colors.warning, fontWeight: '600' },
+  pendingText: { fontFamily: font.family, fontSize: font.small, color: colors.warning, fontWeight: '600' },
 });

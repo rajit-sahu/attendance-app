@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { describeError, isApiError, login, registerDevice } from '../api';
 import { Banner } from '../components/Banner';
+import { BrandLogo } from '../components/BrandLogo';
 import { Button } from '../components/Button';
 import { API_URL } from '../config';
 import { useSession } from '../session';
@@ -84,6 +85,7 @@ export default function SignInScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.lg }]}
       >
+        <BrandLogo width={132} />
         <Text style={styles.title}>Aria Time</Text>
         <Text style={styles.lead}>Sign in with your employee ID and the PIN you got from HR.</Text>
 
@@ -148,17 +150,17 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: space.lg, gap: space.md },
-  title: { fontSize: font.huge, fontWeight: '700', color: colors.text },
-  lead: { fontSize: font.body, color: colors.textMuted, lineHeight: 24 },
+  title: { fontFamily: font.family, fontSize: font.huge, fontWeight: '300', color: colors.text, marginTop: space.md },
+  lead: { fontFamily: font.family, fontSize: font.body, color: colors.textMuted, lineHeight: 24 },
   field: { gap: space.xs },
-  label: { fontSize: font.body, fontWeight: '600', color: colors.text },
+  label: { fontFamily: font.family, fontSize: font.body, fontWeight: '600', color: colors.text },
   input: {
     minHeight: 56,
     borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: 12,
     paddingHorizontal: space.md,
-    fontSize: font.large,
+    fontFamily: font.family, fontSize: font.large,
     color: colors.text,
     backgroundColor: colors.surface,
   },

@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '../components/Banner';
+import { BrandLogo } from '../components/BrandLogo';
 import { Button } from '../components/Button';
 import { useSession } from '../session';
 import { colors, font, space } from '../theme';
@@ -49,6 +50,7 @@ export default function PrivacyScreen() {
 
   return (
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.lg }]}>
+      <BrandLogo width={96} />
       <Text style={styles.title}>Your location and privacy</Text>
       <Text style={styles.lead}>Please read this before you start using Aria Time.</Text>
 
@@ -68,8 +70,8 @@ export default function PrivacyScreen() {
 
 const styles = StyleSheet.create({
   content: { padding: space.lg, gap: space.md },
-  title: { fontSize: font.title, fontWeight: '700', color: colors.text },
-  lead: { fontSize: font.body, color: colors.textMuted, lineHeight: 24 },
+  title: { fontFamily: font.family, fontSize: font.title, fontWeight: '700', color: colors.text },
+  lead: { fontFamily: font.family, fontSize: font.body, color: colors.textMuted, lineHeight: 24 },
   point: {
     backgroundColor: colors.surface,
     borderRadius: 12,
@@ -78,7 +80,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     gap: space.xs,
   },
-  heading: { fontSize: font.body, fontWeight: '700', color: colors.text },
-  text: { fontSize: font.body, color: colors.text, lineHeight: 24 },
+  heading: { fontFamily: font.family, fontSize: font.body, fontWeight: '700', color: colors.text },
+  text: { fontFamily: font.family, fontSize: font.body, color: colors.text, lineHeight: 24 },
   button: { marginTop: space.sm },
 });

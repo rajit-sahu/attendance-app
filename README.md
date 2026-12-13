@@ -70,3 +70,25 @@ Management. For company distribution, see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT
   to the company's reverse-domain ID before the first store build.
 - Location permission: "when in use" only; background location is disabled, matching the
   spec's "no tracking during the day" rule.
+
+## Brand and fonts
+
+The website and app follow the Aria Holding Brand Book: ARIA Red `#C00000` leads, black and white
+are the background, and the Red Circle is the signature device. It is used sparingly: the app's
+Check in button, the red dot beside "You are checked in", the dot marking the current page and the
+"Checked in now" figure in the HR website, and the geofence circles on the maps. The logo files
+are `portal/public/aria-logo.png` (for light backgrounds), `portal/public/aria-logo-white.png`
+(for the black sidebar) and `mobile/assets/aria-logo.png`. The app icon is the red dot on white
+(`mobile/assets/icon.png` and the `android-icon-*.png` files).
+
+**Helvetica** is a licensed typeface, so it is not included in this repository.
+
+- **HR website:** uses `Helvetica, 'Helvetica Neue', Arial, sans-serif`, the same as
+  ariaholding.com. Macs and iPhones show real Helvetica; Windows shows Arial. To show Helvetica
+  everywhere, get the company's licensed web font files (`.woff2`) from the brand team, put them in
+  `portal/public/fonts/`, and add an `@font-face` rule for `Helvetica` at the top of
+  `portal/src/index.css`.
+- **Phone app:** iPhones use their built-in Helvetica. Android has no Helvetica, so it uses its
+  standard font (Roboto). To use Helvetica on Android too, add the licensed `.ttf` files to
+  `mobile/assets/fonts/`, load them with the `expo-font` config plugin in `mobile/app.json`, and
+  set `font.family` in `mobile/src/theme.ts` to the font's name.

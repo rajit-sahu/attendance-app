@@ -30,11 +30,11 @@ export function LoginPage() {
   }
 
   return (
-    <div className="centered-page">
+    <div className="centered-page login-page">
       <form className="card narrow login-card" onSubmit={onSubmit} aria-labelledby="login-title">
         <div className="brand brand-large">
-          <span className="brand-mark" aria-hidden="true" />
-          <span>
+          <img className="brand-logo" src={`${import.meta.env.BASE_URL}aria-logo.png`} alt="Aria Holding" />
+          <span className="brand-name">
             Aria Time
             <small>HR portal</small>
           </span>

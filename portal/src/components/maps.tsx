@@ -42,10 +42,11 @@ const markerIcon = icon({
   shadowSize: [41, 41],
 })
 
-const STYLE_ACTIVE: PathOptions = { color: '#1f5fa8', weight: 2, fillOpacity: 0.15 }
-const STYLE_SITE: PathOptions = { color: '#0f8a6a', weight: 2, fillOpacity: 0.15 }
+// Geofences are drawn in ARIA Red (the Red Circle); sites under a parent location in black.
+const STYLE_ACTIVE: PathOptions = { color: '#c00000', weight: 2, fillOpacity: 0.15 }
+const STYLE_SITE: PathOptions = { color: '#000000', weight: 2, fillOpacity: 0.12 }
 const STYLE_INACTIVE: PathOptions = { color: '#7a808a', weight: 2, dashArray: '6 6', fillOpacity: 0.05 }
-const STYLE_EDITING: PathOptions = { color: '#d9480f', weight: 3, fillOpacity: 0.2 }
+const STYLE_EDITING: PathOptions = { color: '#c00000', weight: 3, fillOpacity: 0.2 }
 
 function fenceStyle(loc: Location): PathOptions {
   if (!loc.isActive) return STYLE_INACTIVE
@@ -288,7 +289,7 @@ export function FenceEditorMap({
               center={[p.lat, p.lng]}
               radius={i === 0 ? 6 : 4}
               interactive={false}
-              pathOptions={{ color: '#d9480f', weight: 2, fillColor: i === 0 ? '#d9480f' : '#ffffff', fillOpacity: 1 }}
+              pathOptions={{ color: '#c00000', weight: 2, fillColor: i === 0 ? '#c00000' : '#ffffff', fillOpacity: 1 }}
             />
           ))}
         </>

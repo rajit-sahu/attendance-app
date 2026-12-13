@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   list: { padding: space.md },
   header: { gap: space.md, marginBottom: space.md },
   separator: { height: space.sm },
-  empty: { fontSize: font.body, color: colors.textMuted, textAlign: 'center', marginTop: space.xl },
+  empty: { fontFamily: font.family, fontSize: font.body, color: colors.textMuted, textAlign: 'center', marginTop: space.xl },
   row: {
     backgroundColor: colors.surface,
     borderRadius: 12,
@@ -155,10 +155,10 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   rowTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  time: { fontSize: font.body, fontWeight: '600', color: colors.text },
-  action: { fontSize: font.large, fontWeight: '700' },
-  where: { fontSize: font.body, color: colors.textMuted },
-  refused: { fontSize: font.body, color: colors.error, fontWeight: '600' },
+  time: { fontFamily: font.family, fontSize: font.body, fontWeight: '600', color: colors.text },
+  action: { fontFamily: font.family, fontSize: font.large, fontWeight: '700' },
+  where: { fontFamily: font.family, fontSize: font.body, color: colors.textMuted },
+  refused: { fontFamily: font.family, fontSize: font.body, color: colors.error, fontWeight: '600' },
   tag: {
     backgroundColor: colors.infoBg,
     borderColor: colors.info,
@@ -167,5 +167,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
     paddingVertical: 2,
   },
-  tagText: { fontSize: font.small, color: colors.info, fontWeight: '600' },
+  tagText: { fontFamily: font.family, fontSize: font.small, color: colors.info, fontWeight: '600' },
 });

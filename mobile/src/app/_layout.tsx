@@ -43,7 +43,7 @@ function RootNavigator() {
         headerTransparent: false,
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.primary,
-        headerTitleStyle: { color: colors.text, fontSize: font.large, fontWeight: '600' },
+        headerTitleStyle: { color: colors.text, fontFamily: font.family, fontSize: font.large, fontWeight: '600' },
         contentStyle: { backgroundColor: colors.background },
       }}
     >
@@ -69,5 +69,5 @@ const styles = StyleSheet.create({
     padding: space.lg,
     backgroundColor: colors.background,
   },
-  error: { fontSize: font.body, color: colors.error, textAlign: 'center' },
+  error: { fontFamily: font.family, fontSize: font.body, color: colors.error, textAlign: 'center' },
 });

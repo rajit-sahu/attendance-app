@@ -4,9 +4,10 @@ import { EmptyRow, ErrorNotice, Loading, PageHeader } from '../components/ui'
 import { formatDateTime, formatHours, formatNumber } from '../format'
 import { useLoad } from '../useLoad'
 
-const TILES: { key: keyof DashboardFigures; label: string; link?: string; tone?: string }[] = [
+// `spotlight`: the one live figure marked with the Red Circle (Brand Book: use it to highlight key data).
+const TILES: { key: keyof DashboardFigures; label: string; link?: string; tone?: string; spotlight?: boolean }[] = [
   { key: 'activeEmployees', label: 'Active employees', link: '/employees' },
-  { key: 'checkedInNow', label: 'Checked in now' },
+  { key: 'checkedInNow', label: 'Checked in now', spotlight: true },
   { key: 'presentToday', label: 'Present today', link: '/reports' },
   { key: 'refusedToday', label: 'Refused attempts today', link: '/attendance?result=refused', tone: 'warn' },
   { key: 'missedCheckouts', label: 'Missed check-outs', link: '/reports', tone: 'warn' },
@@ -43,7 +44,10 @@ export function DashboardPage() {
             const body = (
               <>
                 <span className="tile-value">{value === '' ? '–' : value}</span>
-                <span className="tile-label">{t.label}</span>
+                <span className="tile-label">
+                  {t.spotlight && <span className="red-dot" aria-hidden="true" />}
+                  {t.label}
+                </span>
               </>
             )
             return (

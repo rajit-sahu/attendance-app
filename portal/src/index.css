@@ -1,29 +1,39 @@
-/* Aria Time HR portal: plain, clean styling for desktop and tablet. */
+/* Aria Time HR portal, in the Aria Holding brand (Brand Book, Visual Identity):
+   ARIA Red #C00000 leads; black and white are the stage; Helvetica for headings and UI.
+   The Red Circle is the signature device: used sparingly, flat, never with small text on it.
+   Green and amber are kept only for status meaning (accepted, warnings). */
 
 :root {
-  --bg: #f4f6f9;
+  --aria-red: #c00000;
+  --aria-red-dark: #9a0000;
+  --aria-red-tint: #fbeaea;
+  --black: #000000;
+
+  --bg: #f5f5f5;
   --surface: #ffffff;
-  --text: #1d2430;
-  --muted: #5d6776;
-  --border: #d9dee6;
-  --primary: #1f5fa8;
-  --primary-dark: #174a84;
-  --focus: #f0a400;
-  --green-bg: #e3f4ea;
+  --text: #111111;
+  --muted: #5e5e5e;
+  --border: #e0e0e0;
+  --primary: var(--aria-red);
+  --primary-dark: var(--aria-red-dark);
+  --focus: #000000;
+  --green-bg: #e6f3ea;
   --green: #17663a;
-  --red-bg: #fde8e8;
-  --red: #a4262c;
+  --red-bg: var(--aria-red-tint);
+  --red: var(--aria-red-dark);
   --amber-bg: #fff3d6;
   --amber: #8a5a00;
-  --blue-bg: #e4eefb;
-  --blue: #1f5fa8;
+  --blue-bg: #efefef;
+  --blue: #222222;
   --purple-bg: #efe7fb;
   --purple: #5b2a9e;
-  --grey-bg: #eceff3;
-  --grey: #4a5361;
-  --radius: 8px;
+  --grey-bg: #eeeeee;
+  --grey: #4a4a4a;
+  --radius: 6px;
 
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Helvetica, as on ariaholding.com. Macs and iPhones have it built in; Windows falls back to
+     Arial. To use the company's licensed web font everywhere, see "Brand and fonts" in the main README. */
+  font-family: Helvetica, 'Helvetica Neue', Arial, sans-serif;
   font-size: 15px;
   line-height: 1.45;
   color: var(--text);
@@ -47,22 +57,43 @@ h3 {
   margin: 0 0 0.6rem;
 }
 h1 {
-  font-size: 1.6rem;
+  font-size: 1.9rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 h2 {
   font-size: 1.15rem;
+  font-weight: 700;
 }
 h3 {
   font-size: 1rem;
 }
 
 a {
-  color: var(--primary);
+  color: var(--text);
+  text-decoration-color: var(--aria-red);
+  text-underline-offset: 0.15em;
+}
+a:not([class]):hover {
+  color: var(--aria-red);
 }
 
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+.sidebar :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* The Red Circle, small: marks the one thing to look at (active page, live figure). */
+.red-dot {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--aria-red);
+  flex: none;
 }
 
 .sr-only {
@@ -123,42 +154,46 @@ a {
 }
 
 .sidebar {
-  background: #16233a;
-  color: #e7ecf3;
+  background: var(--black);
+  color: #ededed;
   display: flex;
   flex-direction: column;
-  padding: 1rem 0.75rem;
+  padding: 1.5rem 0.75rem 1rem;
   position: sticky;
   top: 0;
   height: 100vh;
 }
 
+/* Logo plus product name. The logo keeps clear space around it (Brand Book: Circle Clear Space). */
 .brand {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-weight: 700;
-  font-size: 1.1rem;
-  padding: 0 0.5rem 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0 0.75rem 1.5rem;
 }
-.brand small {
+.brand-logo {
+  display: block;
+  width: 108px;
+  height: auto;
+}
+.brand-name {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.brand-name small {
   display: block;
   font-weight: 400;
   font-size: 0.8rem;
-  opacity: 0.75;
-}
-.brand-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--primary);
-  border: 3px solid #fff;
-  box-shadow: 0 0 0 2px var(--primary);
-  flex: none;
+  opacity: 0.7;
 }
 .brand-large {
   color: var(--text);
-  padding: 0 0 1rem;
+  padding: 0 0 1.75rem;
+}
+.brand-large .brand-logo {
+  width: 132px;
 }
 
 .sidebar nav ul {
@@ -167,26 +202,38 @@ a {
   padding: 0;
 }
 .sidebar nav a {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   color: inherit;
   text-decoration: none;
   padding: 0.55rem 0.75rem;
   border-radius: 6px;
   margin-bottom: 2px;
 }
+/* Space for the red dot, so labels do not shift when the active page changes. */
+.sidebar nav a::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex: none;
+}
 .sidebar nav a:hover {
   background: rgba(255, 255, 255, 0.08);
 }
 .sidebar nav a.active {
-  background: var(--primary);
-  color: #fff;
-  font-weight: 600;
+  color: #ffffff;
+  font-weight: 700;
+}
+.sidebar nav a.active::before {
+  background: var(--aria-red);
 }
 
 .user-box {
   margin-top: auto;
-  padding: 0.75rem 0.5rem 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 0.75rem 0.75rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 .user-name {
   margin-bottom: 0.5rem;
@@ -217,8 +264,13 @@ a {
     gap: 0.5rem;
     padding: 0.6rem 0.75rem;
   }
-  .brand {
+  .sidebar .brand {
+    flex-direction: row;
+    align-items: center;
     padding: 0 0.5rem;
+  }
+  .sidebar .brand-logo {
+    width: 72px;
   }
   .sidebar nav {
     order: 3;
@@ -304,7 +356,41 @@ a {
   padding: 1rem;
 }
 .login-card h1 {
-  font-size: 1.3rem;
+  font-size: 1.5rem;
+}
+/* One large Red Circle, flat and partly off the page edge (Brand Book: Circle in Layouts). */
+.login-page {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+}
+.login-page::after {
+  content: '';
+  position: absolute;
+  width: min(70vh, 60vw);
+  aspect-ratio: 1;
+  right: max(-18vh, -14vw);
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--aria-red);
+  pointer-events: none;
+}
+.login-page .login-card {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  box-shadow: none;
+  padding: 2rem 2rem 1.75rem;
+  margin-right: min(30vw, 22rem);
+}
+@media (max-width: 760px) {
+  .login-page::after {
+    display: none;
+  }
+  .login-page .login-card {
+    margin-right: 0;
+  }
 }
 
 .split {
@@ -329,7 +415,6 @@ a {
 .tile {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--primary);
   border-radius: var(--radius);
 }
 .tile-inner {
@@ -342,16 +427,18 @@ a.tile-inner:hover .tile-label {
   text-decoration: underline;
 }
 .tile-warn {
-  border-left-color: #d98a00;
+  border-left: 4px solid #d98a00;
 }
 .tile-value {
   display: block;
-  font-size: 2rem;
-  font-weight: 700;
+  font-size: 2.2rem;
+  font-weight: 300;
   line-height: 1.1;
 }
 .tile-label {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   color: var(--muted);
   margin-top: 0.25rem;
 }
@@ -392,7 +479,7 @@ textarea {
   font: inherit;
   color: inherit;
   background: #fff;
-  border: 1px solid #b9c1cc;
+  border: 1px solid #bdbdbd;
   border-radius: 6px;
   padding: 0.45rem 0.6rem;
   min-height: 2.4rem;
@@ -518,16 +605,16 @@ legend {
 }
 .btn-secondary {
   background: #fff;
-  color: var(--primary);
-  border-color: #b9c1cc;
+  color: var(--text);
+  border-color: #bdbdbd;
 }
 .btn-secondary:hover {
-  background: var(--blue-bg);
-  border-color: var(--primary);
+  background: #f2f2f2;
+  border-color: var(--text);
 }
 .sidebar .btn-secondary {
   background: transparent;
-  color: #e7ecf3;
+  color: #ededed;
   border-color: rgba(255, 255, 255, 0.35);
 }
 .sidebar .btn-secondary:hover {
@@ -582,9 +669,9 @@ legend {
   color: var(--green);
 }
 .notice-info {
-  background: var(--blue-bg);
-  border-color: #b7cdee;
-  color: #193f6b;
+  background: #f2f2f2;
+  border-color: #d6d6d6;
+  color: var(--text);
 }
 
 .badges {
@@ -743,12 +830,12 @@ td.empty {
   border: 2px solid;
 }
 .swatch-active {
-  border-color: #1f5fa8;
-  background: rgba(31, 95, 168, 0.15);
+  border-color: #c00000;
+  background: rgba(192, 0, 0, 0.15);
 }
 .swatch-site {
-  border-color: #0f8a6a;
-  background: rgba(15, 138, 106, 0.15);
+  border-color: #000000;
+  background: rgba(0, 0, 0, 0.12);
 }
 .swatch-inactive {
   border-color: #7a808a;

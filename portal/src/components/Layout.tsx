@@ -22,8 +22,8 @@ export function Layout() {
       </a>
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true" />
-          <span>
+          <img className="brand-logo" src={`${import.meta.env.BASE_URL}aria-logo-white.png`} alt="Aria Holding" />
+          <span className="brand-name">
             Aria Time
             <small>HR portal</small>
           </span>

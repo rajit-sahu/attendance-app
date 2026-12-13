@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     gap: space.sm,
   },
-  title: { fontSize: font.body, fontWeight: '700' },
-  message: { fontSize: font.body, lineHeight: 24 },
-  prominent: { fontSize: font.large, fontWeight: '600', lineHeight: 28 },
+  title: { fontFamily: font.family, fontSize: font.body, fontWeight: '700' },
+  message: { fontFamily: font.family, fontSize: font.body, lineHeight: 24 },
+  prominent: { fontFamily: font.family, fontSize: font.large, fontWeight: '600', lineHeight: 28 },
 });
