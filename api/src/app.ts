@@ -1,6 +1,5 @@
 // HTTP API: mobile app routes here, HR website routes in admin/routes.ts.
 
-import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { registerAdminRoutes } from './admin/routes.js';
 import { signToken, verifyToken } from './auth.js';
@@ -203,7 +202,9 @@ export function buildApp(opts: AppOptions) {
 
 /** Serve the built HR website at /portal/, with index.html for its client-side page links. */
 function registerPortal(app: FastifyInstance, root: string) {
-  app.register(fastifyStatic, { root, prefix: '/portal/', index: 'index.html' });
+  // Loaded only here: when the website is served elsewhere (Vercel), this package must not load,
+  // because Vercel's module loader can't run its ESM-only dependency (content-disposition 3).
+  app.register(import('@fastify/static'), { root, prefix: '/portal/', index: 'index.html' });
   app.get('/', (_req, reply) => reply.redirect('/portal/'));
   app.get('/portal', (_req, reply) => reply.redirect('/portal/'));
   app.setNotFoundHandler((req, reply) => {

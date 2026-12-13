@@ -7,3 +7,6 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+# Vercel demo bundle (built by deploy/vercel/build.mjs)
+deploy/vercel/out/

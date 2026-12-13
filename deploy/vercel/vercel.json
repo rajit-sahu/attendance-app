@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci --omit=dev",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.js": { "includeFiles": "server/db/migrations/**" }
+  },
+  "redirects": [
+    { "source": "/", "destination": "/portal/", "permanent": false },
+    { "source": "/portal", "destination": "/portal/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/portal/(.*)", "destination": "/portal/index.html" },
+    { "source": "/(.*)", "destination": "/api/index" }
+  ]
+}
